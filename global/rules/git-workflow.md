@@ -10,7 +10,7 @@
 
 Types: feat, fix, refactor, docs, test, chore, perf, ci
 
-co-author 푸터(`Co-Authored-By` + `Claude-Session`)는 **자동 주입을 전제하지 말 것.**
+co-author 푸터(`Co-Authored-By`)는 **자동 주입을 전제하지 말 것.**
 주입되는 환경도 있고 안 되는 환경도 있다 (2026-07-25 Claude Code 세션에서 미주입 확인).
 
 절차: 푸터 없이 커밋 → `git log -1 --format=%B` 로 확인 → 없으면 `--amend` 로 추가.
