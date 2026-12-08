@@ -1,8 +1,9 @@
-# Date & Time Calculation (CRITICAL)
+# Date & Time Calculation
 
-## 절대 규칙
+## 규칙
 
-날짜/시간을 절대 머릿속으로 계산하지 마라. 항상 시스템 도구를 사용하라.
+날짜 산술(요일, 기간, D-Day, N일 후, 윤년, 월말, 영업일)은 머릿속으로 하지 말고 Bash 나 Python 으로 계산한다.
+이미 주어진 날짜를 그대로 옮겨 적는 것은 계산이 아니다.
 
 LLM은 날짜 산술에서 자주 틀린다. 요일, 기간, D-Day, 윤년, 월말 등 모든 날짜 계산에 Bash 또는 Python 사용.
 
