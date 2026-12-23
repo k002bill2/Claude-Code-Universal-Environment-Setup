@@ -250,6 +250,8 @@ if git -C "$R" archive c39be55 2>/dev/null | tar -x -C "$BASE" 2>/dev/null && [ 
     # examples/ 도 페이로드(예시 에이전트·스킬 문구)라 현재 사본으로 맞춘다 — 문구 갱신이
     # 설치기 로직 회귀로 오판되지 않게 한다.
     rm -rf "$BASE/examples" && cp -R "$R/examples" "$BASE/examples"
+    # project/agents/ 도 같은 이유(에이전트 지침 문구)로 현재 사본을 쓴다.
+    rm -rf "$BASE/project/agents" && cp -R "$R/project/agents" "$BASE/project/agents"
     newenv f0
     run_inst "$BASE" "$(H f0)" --full --project "$(P f0)" || fail "P8 변경 전 --full exit≠0"
     # .settings-manifest 는 push identity 기록 1건 차이를 담는다 — 아래에서 따로 검증
