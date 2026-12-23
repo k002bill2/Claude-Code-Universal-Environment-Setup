@@ -6,7 +6,7 @@
 - Immutability 우선 (const, readonly, Object.freeze)
 - 경계에서 입력 검증 (zod, Pydantic)
 - 결론 먼저, 근거는 그 다음
-- 불확실하면 가정을 밝히고 질문
+- 불확실하면 가정을 밝히고 추천안(★)으로 진행한다. 질문은 `interaction.md`가 정한 멈추는 경우에만 한다
 - TDD: RED → GREEN → IMPROVE, 80%+ 커버리지
 - Context 75% Rule: 창 사용률 75% 초과 시 새 세션으로 분리.
   이것은 **창 사용률** 지표다. 세션 시작 대비 **델타** 예산(소형 창 15/20%, 대형 창 40/55%)은
