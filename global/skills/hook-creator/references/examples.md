@@ -1,6 +1,6 @@
 # Hook Examples
 
-Complete, tested hook configurations for common use cases.
+Hook configurations for common use cases. Test each one with an input that must pass and one that must be blocked before relying on it.
 
 ## Logging Hooks
 
@@ -236,7 +236,7 @@ Make the script executable: `chmod +x .claude/hooks/markdown_formatter.py`
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input | .file_path // .command // \"\"' | grep -q '/prod/' && echo 'BLOCKED: Cannot modify production files' && exit 2 || exit 0"
+            "command": "jq -r '.tool_input | .file_path // .command // \"\"' | grep -q '/prod/' && echo 'BLOCKED: Cannot modify production files' >&2 && exit 2 || exit 0"
           }
         ]
       }
@@ -340,7 +340,7 @@ Make the script executable: `chmod +x .claude/hooks/markdown_formatter.py`
         "hooks": [
           {
             "type": "command",
-            "command": "jq -e '.tool_input | select(.file_path | endswith(\".json\")) | .content' | jq . > /dev/null 2>&1 || { echo 'Invalid JSON content'; exit 2; }"
+            "command": "jq -e 'if (.tool_input.file_path // \"\" | endswith(\".json\")) then (.tool_input.content | fromjson | true) else true end' > /dev/null 2>&1 || { echo 'Invalid JSON content' >&2; exit 2; }"
           }
         ]
       }
@@ -360,7 +360,7 @@ Make the script executable: `chmod +x .claude/hooks/markdown_formatter.py`
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.command' | grep -q 'git commit' && npx eslint . --max-warnings 0 || exit 0"
+            "command": "if jq -r '.tool_input.command' | grep -q 'git commit'; then npx eslint . --max-warnings 0 >&2 || exit 2; fi"
           }
         ]
       }
@@ -371,38 +371,18 @@ Make the script executable: `chmod +x .claude/hooks/markdown_formatter.py`
 
 ## Permission Hooks
 
-### Auto-approve Git Read Commands
+### Block Dangerous Commands
 
 ```json
 {
   "hooks": {
-    "PermissionRequest": [
+    "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.command' | grep -qE '^git (status|log|diff|branch|show)' && exit 2 || exit 0"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-### Auto-deny Dangerous Commands
-
-```json
-{
-  "hooks": {
-    "PermissionRequest": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "jq -r '.tool_input.command' | grep -qE '(rm -rf|drop table|force push|--no-verify)' && echo 'DENIED: Dangerous command' && exit 1 || exit 0"
+            "command": "jq -r '.tool_input.command' | grep -qE '(rm -rf|drop table|force push|--no-verify)' && echo 'DENIED: Dangerous command' >&2 && exit 2 || exit 0"
           }
         ]
       }
@@ -424,7 +404,7 @@ Make the script executable: `chmod +x .claude/hooks/markdown_formatter.py`
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f .claude-env ] && source .claude-env; exit 0"
+            "command": "[ -f .claude-env ] && cat .claude-env >> \"$CLAUDE_ENV_FILE\"; exit 0"
           }
         ]
       }

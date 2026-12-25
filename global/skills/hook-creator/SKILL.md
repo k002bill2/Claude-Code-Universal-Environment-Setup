@@ -14,7 +14,7 @@ Create Claude Code hooks that execute shell commands at specific lifecycle event
 3. **Design the hook command** - Write shell command that processes JSON input from stdin
 4. **Configure the matcher** - Set tool/event filter (use `*` for all, or specific tool names like `Bash`, `Edit|Write`)
 5. **Choose storage location** - User settings (`~/.claude/settings.json`) or project (`.claude/settings.json`)
-6. **Test the hook** - Verify behavior with a simple test case
+6. **Test the hook** - Pipe in one input that must pass and one that must be blocked, and check the exit codes
 
 ## Hook Configuration Structure
 
@@ -56,7 +56,8 @@ jq -r 'if .tool_input.file_path then .tool_input.file_path else empty end'
 ### Exit Codes for PreToolUse
 
 - `0` - Allow the tool to proceed
-- `2` - Block the tool and provide feedback to Claude
+- `2` - Block the tool; stderr is sent to Claude as feedback
+- Any other code - Non-blocking error; the tool still runs
 
 ### Matcher Patterns
 
@@ -85,4 +86,4 @@ python3 -c "import json,sys; p=json.load(sys.stdin).get('tool_input',{}).get('fi
 ## Resources
 
 - **Hook Events Reference**: See `references/hook-events.md` for detailed event documentation with input/output schemas
-- **Example Configurations**: See `references/examples.md` for complete, tested hook configurations
+- **Example Configurations**: See `references/examples.md` for example hook configurations
