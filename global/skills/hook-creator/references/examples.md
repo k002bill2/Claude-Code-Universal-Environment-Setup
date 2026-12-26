@@ -331,6 +331,8 @@ Make the script executable: `chmod +x .claude/hooks/markdown_formatter.py`
 
 ### Validate JSON Before Write
 
+Accepts strict JSON only: `.json` files with comments (`tsconfig.json`, `.vscode/*.json`) and empty files are blocked too, so exclude those paths if your project has them.
+
 ```json
 {
   "hooks": {
