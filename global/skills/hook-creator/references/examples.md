@@ -395,7 +395,7 @@ Make the script executable: `chmod +x .claude/hooks/markdown_formatter.py`
 
 ### Initialize Environment on Session Start
 
-`.claude-env` is executed as shell code before each Bash command, so use this only in projects you trust. `set -a` exports plain `KEY=value` lines.
+`.claude-env` is executed as shell code before each Bash command, so use this only in projects you trust. Write each line as `export KEY='value'`; without `export`, programs Claude runs do not see the variable.
 
 ```json
 {
@@ -406,7 +406,7 @@ Make the script executable: `chmod +x .claude/hooks/markdown_formatter.py`
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f .claude-env ] && { echo 'set -a'; cat .claude-env; echo; echo 'set +a'; } >> \"$CLAUDE_ENV_FILE\"; exit 0"
+            "command": "[ -f .claude-env ] && cat .claude-env >> \"$CLAUDE_ENV_FILE\"; exit 0"
           }
         ]
       }
