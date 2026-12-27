@@ -7,13 +7,13 @@
 | PreToolUse | Before tool execution | Yes (exit 2) | Validation, blocking |
 | PostToolUse | After tool completion | No | Formatting, logging |
 | PostToolUseFailure | After tool fails | No | Error handling |
-| PermissionRequest | Permission dialog shown | Yes (exit 1/2) | Auto-allow/deny |
-| UserPromptSubmit | User submits prompt | No | Pre-processing |
+| PermissionRequest | Permission dialog shown | Yes (JSON `decision` only) | Auto-allow/deny |
+| UserPromptSubmit | User submits prompt | Yes (exit 2) | Pre-processing |
 | Notification | Claude sends notification | No | Custom alerts |
-| Stop | Claude finishes responding | No | Post-processing |
-| SubagentStop | Subagent task completes | No | Subagent cleanup |
+| Stop | Claude finishes responding | Yes (exit 2 keeps Claude working) | Post-processing |
+| SubagentStop | Subagent task completes | Yes (exit 2) | Subagent cleanup |
 | SubagentStart | Subagent task starts | No | Subagent init |
-| PreCompact | Before compact operation | No | Pre-compact save |
+| PreCompact | Before compact operation | Yes (exit 2) | Pre-compact save |
 | SessionStart | Session starts/resumes | No | Initialization |
 | SessionEnd | Session ends | No | Cleanup |
 | Setup | First-time setup | No | Environment init |
@@ -63,7 +63,8 @@ Runs before tool calls. **Can block execution.**
 
 **Exit Codes:**
 - `0` - Allow tool to proceed
-- `2` - Block tool, stdout sent as feedback to Claude
+- `2` - Block tool, stderr sent as feedback to Claude
+- Other - Non-blocking error; the tool still runs
 
 **Common tool_input fields by tool:**
 - `Bash`: `command`, `description`
@@ -116,10 +117,7 @@ Runs when a permission dialog is about to be shown to the user.
 }
 ```
 
-**Exit Codes:**
-- `0` - Let user decide (show dialog)
-- `1` - Auto-deny the permission
-- `2` - Auto-approve the permission
+**Decision:** exit codes are not read as a decision here. Return a JSON `decision` object on stdout (see https://code.claude.com/docs/en/hooks.md, "PermissionRequest decision control"). To block a command regardless of the dialog, use PreToolUse with exit 2.
 
 **Use Cases:**
 - Auto-approve known safe commands
